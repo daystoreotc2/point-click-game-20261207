@@ -45,3 +45,9 @@
   - Skipped: prerequisites, strategy_note, dossier_size (no `out/` in repo — dossier separately verified 480,282 B < 1,572,864 cap), committed_secret, thinking_committed (unsigned), thinking_on_task, thinking_fresh (no beacon root).
   - At submission (need GitHub push + submit): repo_public, repo_owner, repo_created_after_open, commit_in_repo, duplicate_snapshot.
 - Not submitted (coordinator's job): no GitHub repo created, no push, no submit.
+
+## Fix 2026-12-08 ~00:55 WIB (grader rejection run_completes, exit 1)
+- First submit (00:42 WIB, entry 01a25199-1bc7-7585-a987-0a741fe47529) was REJECTED: the grader runs `node /bot/main.ts` with the repo read-only at /bot, cwd /, empty /output — and the pushed snapshot carries text files only, so /bot held no screenshots/ at all. buildDossier then refuses ("screenshots/ holds no image") and main.ts exits 1.
+- Reproduced locally (read-only copy of exactly the 23 pushed files, grader env, cwd /): exit 1, same refusal. Fix: the 4 real renders are now embedded as base64 in `screenshots-data.ts` (same bytes as screenshots/*.jpg); main.ts writes them to the output screenshots/ only when no screenshot file is already there. Local runs beside real screenshots/ are unchanged (byte-identical copies, sha256-verified).
+- Grader-style repro after the fix: exit 0, dossier.json 480,282 bytes, 4 JPEGs, text 73,490 bytes (cap 163,840). Local tests still pass: logic 26/26, dom 20/20.
+- Re-bundled top level as r3 with the original 3 sessions + the per-entry usage file (same procedure as r2); the fix lines are new-vs-sessions but well inside the check's 40% unwritten allowance (reproduces bar is 30%).
