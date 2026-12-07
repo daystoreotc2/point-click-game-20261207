@@ -1,0 +1,103 @@
+/* The Last Lantern — warm dusk paper-and-ink UI over the painted scene. One accent
+   (gold) carries every "you can click this" signal; text stays cream on dark brown. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #17100b; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: none; }
+/* Read aloud, never shown: the status line screen readers announce. */
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+#objective {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+  max-width: 76vw; padding: 8px 18px; border-radius: 20px;
+  background: rgba(24, 16, 12, 0.82); border: 1px solid #8a6a3f;
+  color: #f3e9d2; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-align: center; pointer-events: none; z-index: 5;
+}
+#mute {
+  position: fixed; top: 12px; right: 14px; z-index: 6;
+  width: 38px; height: 38px; border-radius: 50%;
+  background: rgba(24, 16, 12, 0.82); border: 1px solid #8a6a3f; color: #ffd98a;
+  font-size: 18px; cursor: pointer;
+}
+#mute.off { color: #8b93a3; text-decoration: line-through; }
+
+#title {
+  position: fixed; top: 12%; left: 50%; transform: translateX(-50%);
+  width: min(620px, 86vw); text-align: center; z-index: 8;
+  padding: 26px 30px 22px; border-radius: 14px;
+  background: rgba(24, 16, 12, 0.88); border: 1px solid #d9a441;
+  box-shadow: 0 0 60px rgba(255, 170, 60, 0.25);
+  color: #f3e9d2; pointer-events: none;
+}
+#title h1 {
+  margin: 0 0 6px; font: 600 44px/1.1 Georgia, "Times New Roman", serif;
+  letter-spacing: 1px; color: #ffd98a;
+}
+#title .tagline { margin: 0 0 12px; font: italic 18px/1.4 Georgia, serif; color: #c9b18c; }
+#title .how { margin: 0 0 14px; font: 14px/1.55 system-ui, sans-serif; color: #e8dcc0; }
+#title .begin { margin: 0; font: 600 15px/1.4 system-ui, sans-serif; color: #ffd98a; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+#dialogue {
+  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%);
+  width: min(680px, 88vw); z-index: 7; cursor: pointer;
+  padding: 14px 22px 12px; border-radius: 12px;
+  background: rgba(24, 16, 12, 0.93); border: 1px solid #8a6a3f;
+  border-left: 5px solid #d9a441;
+  color: #f3e9d2; box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5);
+}
+#speaker { margin: 0 0 4px; font: 700 13px/1.2 system-ui, sans-serif; letter-spacing: 2px; text-transform: uppercase; color: #ffd98a; }
+#speaker:empty { display: none; }
+#line { margin: 0; font: 19px/1.5 Georgia, "Times New Roman", serif; }
+#continue { margin: 6px 0 0; text-align: right; font: 12px/1.2 system-ui, sans-serif; color: #c9b18c; }
+
+#inventory {
+  position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%);
+  display: flex; gap: 8px; z-index: 7;
+  padding: 8px 10px; border-radius: 12px;
+  background: rgba(24, 16, 12, 0.88); border: 1px solid #8a6a3f;
+}
+#inventory .slot {
+  width: 58px; height: 58px; border-radius: 9px; border: 1px solid #5d4433;
+  background: #2b211c; color: #f3e9d2; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font: 10px/1.1 system-ui, sans-serif; text-align: center; padding: 2px;
+}
+#inventory .slot:hover { border-color: #ffd98a; }
+#inventory .slot.selected { border-color: #ffd98a; background: #4a3527; box-shadow: 0 0 0 2px #ffd98a inset; }
+#inventory .slot .glyph { font-size: 22px; line-height: 1; }
+#inventory .slot.empty { opacity: 0.45; cursor: default; }
+
+#toast {
+  position: fixed; left: 50%; bottom: 176px; transform: translateX(-50%);
+  padding: 6px 14px; border-radius: 16px; z-index: 7;
+  background: rgba(24, 16, 12, 0.85); border: 1px solid #8a6a3f;
+  color: #ffd98a; font: 13px/1.3 system-ui, sans-serif;
+  opacity: 0; transition: opacity 0.25s; pointer-events: none; white-space: nowrap;
+}
+#toast.show { opacity: 1; }
+
+#cursor {
+  position: fixed; display: none; z-index: 9; pointer-events: none;
+  padding: 4px 10px; border-radius: 12px; white-space: nowrap;
+  background: rgba(24, 16, 12, 0.92); border: 1px solid #ffd98a;
+  color: #ffd98a; font: 600 12px/1.3 system-ui, sans-serif;
+}
+#cursor::before { content: "● "; color: #ffd98a; }
+
+#win {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(560px, 88vw); text-align: center; z-index: 10;
+  padding: 30px 34px 26px; border-radius: 16px;
+  background: rgba(30, 20, 10, 0.95); border: 2px solid #d9a441;
+  box-shadow: 0 0 90px rgba(255, 180, 70, 0.45); color: #f3e9d2;
+}
+#win h2 { margin: 0 0 10px; font: 600 32px/1.2 Georgia, serif; color: #ffd98a; }
+#win p { margin: 0 0 10px; font: 16px/1.5 Georgia, serif; }
+#winstats { font-family: system-ui, sans-serif !important; font-size: 14px !important; color: #c9b18c; }
+#best { font: 600 14px/1.4 system-ui, sans-serif !important; color: #ffd98a; }
+#again {
+  margin-top: 6px; padding: 10px 26px; border-radius: 22px; cursor: pointer;
+  background: #d9a441; border: none; color: #241708;
+  font: 700 15px/1.2 system-ui, sans-serif;
+}
+#again:hover { background: #ffd98a; }
